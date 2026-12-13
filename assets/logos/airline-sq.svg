@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 56" fill="none" role="img" aria-label="Singapore Airlines (Logo minh họa)">
+  <rect x="1" y="1" width="158" height="54" rx="10" fill="#ffffff" stroke="#f1f5f9"/>
+  <circle cx="30" cy="28" r="14" fill="#1d2f5d"/>
+  <path d="M22 32C25 26 30 22 38 20C34 26 32 30 28 34L22 32Z" fill="#f0a830"/>
+  <text x="52" y="27" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="12" fill="#1d2f5d">Singapore Air</text>
+  <text x="52" y="40" font-family="Inter, Arial, sans-serif" font-weight="500" font-size="9" fill="#6b7280">SQ • Minh họa</text>
+</svg>

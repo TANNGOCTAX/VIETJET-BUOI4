@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 44" fill="none" role="img" aria-label="Vietjet Demo Logo">
+  <rect x="2" y="4" width="36" height="36" rx="10" fill="#ee1d23"/>
+  <path d="M10 27L29 14L23.5 30L19 24.5L10 27Z" fill="#ffffff"/>
+  <path d="M19 24.5L29 14L15 21.5L19 24.5Z" fill="#ffd4d6"/>
+  <text x="48" y="29" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="22" letter-spacing="-0.5" fill="#ee1d23">Vietjet</text>
+</svg>

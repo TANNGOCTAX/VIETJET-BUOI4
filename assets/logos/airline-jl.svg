@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 56" fill="none" role="img" aria-label="Japan Airlines (Logo minh họa)">
+  <rect x="1" y="1" width="158" height="54" rx="10" fill="#ffffff" stroke="#f1f5f9"/>
+  <circle cx="30" cy="28" r="14" fill="#c8102e"/>
+  <path d="M23 29C26 23 34 23 37 29C34 27 26 27 23 29Z" fill="#ffffff"/>
+  <circle cx="30" cy="24" r="2" fill="#ffffff"/>
+  <text x="52" y="27" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="12.5" fill="#202124">Japan Airlines</text>
+  <text x="52" y="40" font-family="Inter, Arial, sans-serif" font-weight="500" font-size="9" fill="#6b7280">JL • Minh họa</text>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 56" fill="none" role="img" aria-label="Vietnam Airlines (Logo minh họa)">
+  <rect x="1" y="1" width="158" height="54" rx="10" fill="#ffffff" stroke="#f1f5f9"/>
+  <circle cx="30" cy="28" r="14" fill="#005587"/>
+  <path d="M30 18C32.5 22 36 25 36 29C36 32.5 33.3 35 30 35C26.7 35 24 32.5 24 29C24 25 27.5 22 30 18Z" fill="#e6b422"/>
+  <text x="52" y="27" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="12.5" fill="#005587">Vietnam Airlines</text>
+  <text x="52" y="40" font-family="Inter, Arial, sans-serif" font-weight="500" font-size="9" fill="#6b7280">VN • Minh họa</text>
+</svg>

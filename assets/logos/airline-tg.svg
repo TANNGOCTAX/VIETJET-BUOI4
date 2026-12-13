@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 56" fill="none" role="img" aria-label="Thai Airways (Logo minh họa)">
+  <rect x="1" y="1" width="158" height="54" rx="10" fill="#ffffff" stroke="#f1f5f9"/>
+  <circle cx="30" cy="28" r="14" fill="#5e2476"/>
+  <path d="M23 30C25 23 31 20 37 22C34 27 32 32 25 34L23 30Z" fill="#e96aa4"/>
+  <circle cx="32" cy="25" r="2.2" fill="#f6c744"/>
+  <text x="52" y="27" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="13" fill="#5e2476">Thai Airways</text>
+  <text x="52" y="40" font-family="Inter, Arial, sans-serif" font-weight="500" font-size="9" fill="#6b7280">TG • Minh họa</text>
+</svg>

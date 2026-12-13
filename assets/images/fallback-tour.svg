@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" fill="none" role="img" aria-label="Ảnh du lịch minh họa dự phòng">
+  <rect width="600" height="400" fill="#f3f4f6"/>
+  <rect x="24" y="24" width="552" height="352" rx="16" fill="#ffffff" stroke="#e5e7eb" stroke-width="2"/>
+  <circle cx="220" cy="145" r="34" fill="#fff0f0"/>
+  <circle cx="220" cy="145" r="20" fill="#ee1d23" opacity="0.2"/>
+  <path d="M120 290L235 190L320 260L395 200L480 290H120Z" fill="#e5e7eb"/>
+  <path d="M275 290L395 200L480 290H275Z" fill="#d1d5db"/>
+  <text x="300" y="335" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="600" fill="#6b7280">Ảnh điểm đến minh họa (Bản demo)</text>
+</svg>
