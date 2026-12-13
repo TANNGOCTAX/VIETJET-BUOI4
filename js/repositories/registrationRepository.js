@@ -1,11 +1,13 @@
 import {
   isSqliteActive,
+  isSupabaseActive,
   executeSql,
   queryOne,
   queryAll,
   persistDatabase,
   getFallbackStore,
 } from '../db/sqlite.js';
+import { submitRegistrationToSupabase } from '../db/supabaseClient.js';
 import { generateDemoId } from '../utils/format.js';
 
 export const registrationRepository = {
@@ -14,7 +16,8 @@ export const registrationRepository = {
     const createdAt = payload.createdAt || new Date().toISOString();
     const totalVnd = Math.round(
       payload.items.reduce(
-        (sum, item) => sum + Math.round(Number(item.unitPriceVnd) || 0) * Math.max(1, Number(item.quantity) || 1),
+        (sum, item) =>
+          sum + Math.round(Number(item.unitPriceVnd) || 0) * Math.max(1, Number(item.quantity) || 1),
         0
       )
     );
@@ -40,6 +43,25 @@ export const registrationRepository = {
       quantity: Math.max(1, Number(item.quantity) || 1),
       unit_price_vnd: Math.round(Number(item.unitPriceVnd) || 0),
     }));
+
+    let syncedToSupabase = false;
+
+    if (isSupabaseActive()) {
+      const rpcResult = await submitRegistrationToSupabase(record, items);
+      if (rpcResult && rpcResult.total_vnd !== undefined) {
+        record.total_vnd = Math.round(Number(rpcResult.total_vnd));
+      }
+      if (rpcResult && rpcResult.created_at) {
+        record.created_at = rpcResult.created_at;
+      }
+      syncedToSupabase = true;
+
+      // Also save in local browser cache so recent registrations remain visible to this user
+      const store = getFallbackStore();
+      store.registrations.unshift({ ...record, items, synced_to_supabase: true });
+      await persistDatabase();
+      return { ...record, items, synced_to_supabase: syncedToSupabase };
+    }
 
     if (isSqliteActive()) {
       executeSql(
@@ -77,11 +99,11 @@ export const registrationRepository = {
       }
     } else {
       const store = getFallbackStore();
-      store.registrations.unshift({ ...record, items });
+      store.registrations.unshift({ ...record, items, synced_to_supabase: false });
     }
 
     await persistDatabase();
-    return { ...record, items };
+    return { ...record, items, synced_to_supabase: syncedToSupabase };
   },
 
   getRegistrationById(id) {
@@ -93,7 +115,7 @@ export const registrationRepository = {
       return { ...reg, items };
     }
     const store = getFallbackStore();
-    return store.registrations.find((r) => r.id === id) || null;
+    return (store?.registrations || []).find((r) => r.id === id) || null;
   },
 
   getAllRegistrations() {
@@ -105,6 +127,6 @@ export const registrationRepository = {
       }));
     }
     const store = getFallbackStore();
-    return [...store.registrations];
+    return [...(store?.registrations || [])];
   },
 };

@@ -1,6 +1,9 @@
 /**
- * SQLite WebAssembly (sql.js v1.12.0 pinned CDN) initialization, seeding, and IndexedDB persistence.
- * Includes a resilient in-memory + IndexedDB JSON fallback if WASM or CDN is unavailable offline.
+ * Unified Data Engine initializer:
+ * 1. Primary (when configured): Connects to live Supabase PostgreSQL via PostgREST/RPC,
+ *    loading fresh catalog data on startup while keeping a local cache of past registrations.
+ * 2. Fallback: Uses SQLite WebAssembly (sql.js v1.12.0) backed by ./database/vietjet.db
+ *    and IndexedDB persistence if Supabase is unreachable or offline.
  */
 
 import { SCHEMA_SQL } from './schema.js';
@@ -13,10 +16,20 @@ import {
   loadFallbackRegistrations,
   saveFallbackRegistrations,
 } from './persistence.js';
+import {
+  isSupabaseConfigured,
+  fetchCatalogFromSupabase,
+} from './supabaseClient.js';
 
 const SQLJS_CDN_BASE = 'https://cdn.jsdelivr.net/npm/sql.js@1.12.0/dist';
 const SQLJS_SCRIPT_URL = `${SQLJS_CDN_BASE}/sql-wasm.js`;
 const INITIAL_DB_URL = './database/vietjet.db';
+
+let sqliteDb = null;
+let fallbackStore = null;
+let dbMode = 'uninitialized'; // 'supabase' | 'sqlite-wasm' | 'fallback'
+let lastConnectionNote = '';
+let initPromise = null;
 
 async function fetchInitialDbBytes() {
   try {
@@ -83,14 +96,9 @@ function copyRegistrations(sourceDb, targetDb) {
     targetDb.run('COMMIT');
   } catch (err) {
     targetDb.run('ROLLBACK');
-    console.warn('[DB] Could not preserve registrations on vietjet.db sync:', err.message);
+    console.warn('[DB] Could not preserve registrations on sync:', err.message);
   }
 }
-
-let sqliteDb = null;
-let fallbackStore = null;
-let dbMode = 'uninitialized'; // 'sqlite-wasm' | 'fallback'
-let initPromise = null;
 
 function loadSqlJsScript() {
   return new Promise((resolve, reject) => {
@@ -225,7 +233,7 @@ function hasSeededContent(db) {
   try {
     const res = db.exec('SELECT COUNT(*) AS cnt FROM flights');
     const count = res?.[0]?.values?.[0]?.[0] ?? 0;
-    return Number(count) >= 12;
+    return Number(count) >= 1;
   } catch {
     return false;
   }
@@ -235,6 +243,28 @@ export async function initDatabase() {
   if (initPromise) return initPromise;
 
   initPromise = (async () => {
+    // 1. Try live Supabase connection first
+    if (isSupabaseConfigured()) {
+      try {
+        const catalog = await fetchCatalogFromSupabase();
+        const savedRegs = await loadFallbackRegistrations();
+        fallbackStore = {
+          ...catalog,
+          registrations: savedRegs,
+        };
+        dbMode = 'supabase';
+        lastConnectionNote = 'Đã kết nối trực tiếp Supabase PostgreSQL.';
+        console.info(
+          `[DB] Connected to Supabase (${catalog.flights.length} flights, ${catalog.tours.length} tours).`
+        );
+        return { mode: dbMode };
+      } catch (err) {
+        lastConnectionNote = err.message;
+        console.warn('[DB] Supabase unavailable, falling back to local SQLite:', err.message);
+      }
+    }
+
+    // 2. Fallback to SQLite WASM + IndexedDB
     try {
       const initSqlJs = await loadSqlJsScript();
       const SQL = await initSqlJs({
@@ -251,7 +281,6 @@ export async function initDatabase() {
       const sourceFileChanged = Boolean(initialBytes && sourceFingerprint !== savedFingerprint);
 
       if (sourceFileChanged) {
-        // Reload updated database/vietjet.db from disk while preserving local registrations
         const nextDb = new SQL.Database(initialBytes);
         nextDb.run(SCHEMA_SQL);
         if (savedBytes && savedBytes.byteLength > 0) {
@@ -283,7 +312,7 @@ export async function initDatabase() {
       }
 
       dbMode = 'sqlite-wasm';
-      return { mode: dbMode };
+      return { mode: dbMode, reason: lastConnectionNote };
     } catch (err) {
       console.warn('[DB] SQLite WASM unavailable, switching to local fallback store:', err.message);
       const seed = buildSeedData();
@@ -304,6 +333,14 @@ export function getDatabaseMode() {
   return dbMode;
 }
 
+export function getDatabaseNote() {
+  return lastConnectionNote;
+}
+
+export function isSupabaseActive() {
+  return dbMode === 'supabase' && fallbackStore !== null;
+}
+
 export function isSqliteActive() {
   return dbMode === 'sqlite-wasm' && sqliteDb !== null;
 }
@@ -312,9 +349,6 @@ export function getFallbackStore() {
   return fallbackStore;
 }
 
-/**
- * Execute a parameterized SELECT query and return an array of plain objects.
- */
 export function queryAll(sql, params = []) {
   if (!sqliteDb) {
     throw new Error('SQLite database chưa được khởi tạo.');
@@ -339,9 +373,6 @@ export function queryOne(sql, params = []) {
   return rows.length > 0 ? rows[0] : null;
 }
 
-/**
- * Execute a parameterized write statement (INSERT/UPDATE/DELETE).
- */
 export function executeSql(sql, params = []) {
   if (!sqliteDb) {
     throw new Error('SQLite database chưa được khởi tạo.');
@@ -359,7 +390,7 @@ export async function persistDatabase() {
     const bytes = sqliteDb.export();
     return saveSqliteBytes(bytes);
   }
-  if (dbMode === 'fallback' && fallbackStore) {
+  if ((dbMode === 'supabase' || dbMode === 'fallback') && fallbackStore) {
     return saveFallbackRegistrations(fallbackStore.registrations);
   }
   return false;

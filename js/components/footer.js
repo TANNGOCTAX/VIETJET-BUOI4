@@ -1,8 +1,17 @@
 import { el, clearElement } from '../utils/dom.js';
 import { openConfirmModal } from './confirmModal.js';
 
-export function renderFooter(container) {
+export function renderFooter(container, { dbMode = 'uninitialized' } = {}) {
   clearElement(container);
+
+  const dbStatusLabel =
+    dbMode === 'supabase'
+      ? 'Kết nối dữ liệu: Supabase PostgreSQL (Trực tuyến)'
+      : dbMode === 'sqlite-wasm'
+      ? 'Kết nối dữ liệu: SQLite cục bộ (Dự phòng)'
+      : dbMode === 'fallback'
+      ? 'Kết nối dữ liệu: Dữ liệu cục bộ trên trình duyệt'
+      : 'Đang kết nối dữ liệu...';
 
   const openPolicyInfo = (title, description) => {
     openConfirmModal({
@@ -80,8 +89,8 @@ export function renderFooter(container) {
         ]),
       ]),
       el('div', { className: 'site-footer__bottom' }, [
-        el('span', {}, '© Vietjet Prototype — Bản demo / nền tảng trải nghiệm (Frontend-only).'),
-        el('span', {}, 'Không thu thập thông tin thẻ thanh toán • Dữ liệu lưu cục bộ trên trình duyệt.'),
+        el('span', {}, '© Vietjet Prototype — Bản demo / nền tảng trải nghiệm.'),
+        el('span', { className: dbMode === 'supabase' ? 'badge badge--success' : 'badge badge--neutral' }, dbStatusLabel),
       ]),
     ]),
   ]);

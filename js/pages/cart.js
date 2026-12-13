@@ -109,7 +109,11 @@ export function renderCartPage(container) {
               `Mã đăng ký: ${registration.id}`
             ),
           ]),
-          el('span', { className: 'badge badge--demo' }, 'Lưu cục bộ trên trình duyệt'),
+          el(
+            'span',
+            { className: registration.synced_to_supabase ? 'badge badge--success' : 'badge badge--demo' },
+            registration.synced_to_supabase ? 'Đã lưu lên Supabase' : 'Lưu cục bộ trên trình duyệt'
+          ),
         ]),
 
         el('div', { className: `notice-banner ${statusBannerClass}`, role: 'status' }, [

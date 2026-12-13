@@ -60,6 +60,7 @@ async function bootstrap() {
   try {
     const dbStatus = await initDatabase();
     store.setDbMode(dbStatus.mode);
+    renderFooter(footerRoot, { dbMode: dbStatus.mode });
 
     const routes = [
       {
